@@ -1,0 +1,41 @@
+.page {
+  padding: 40px 0 80px;
+}
+
+.page-title {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 40px;
+}
+
+.featured {
+  margin-bottom: 72px;
+}
+
+.articles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px 32px;
+}
+
+@media (max-width: 1024px) {
+  .articles-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .articles-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .page-title {
+    font-size: 28px;
+    margin-bottom: 28px;
+  }
+  .page {
+    padding: 24px 0 50px;
+  }
+}

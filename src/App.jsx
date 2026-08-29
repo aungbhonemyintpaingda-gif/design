@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
+import { useEffect } from 'react';
+import { CartProvider } from './context/CartContext';
+import Header from './components/Header/Header';
+import Footer from './components/Footer/Footer';
+import SearchOverlay from './components/SearchOverlay/SearchOverlay';
+import Home from './pages/Home/Home';
+import Shop from './pages/Shop/Shop';
+import ProductDetails from './pages/ProductDetails/ProductDetails';
+import Cart from './pages/Cart/Cart';
+import Checkout from './pages/Checkout/Checkout';
+import About from './pages/About/About';
+import ClientServices from './pages/ClientServices/ClientServices';
+import Journal from './pages/Journal/Journal';
+import JournalArticle from './pages/JournalArticle/JournalArticle';
+import './App.css';
+
+function ScrollToTop() {
+  const { pathname, search } = useLocation();
+  const navType = useNavigationType();
+  useEffect(() => {
+    if (navType !== 'POP') {
+      window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    }
+  }, [pathname, search, navType]);
+  return null;
+}
+
+function AppContent() {
+  const [searchOpen, setSearchOpen] = useState(false);
+  return (
+    <>
+      <Header onOpenSearch={() => setSearchOpen(true)} />
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/product/:slug" element={<ProductDetails />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/client-services" element={<ClientServices />} />
+        <Route path="/journal" element={<Journal />} />
+        <Route path="/journal/:slug" element={<JournalArticle />} />
+        <Route path="*" element={<Home />} />
+      </Routes>
+      <Footer />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <CartProvider>
+      <BrowserRouter basename="/design">
+        <AppContent />
+      </BrowserRouter>
+    </CartProvider>
+  );
+}
