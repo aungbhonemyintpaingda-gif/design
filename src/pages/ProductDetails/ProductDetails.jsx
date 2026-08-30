@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import ProductGallery from '../../components/ProductGallery/ProductGallery';
 import Accordion from '../../components/Accordion/Accordion';
 import ProductCard from '../../components/ProductCard/ProductCard';
+import Reveal from '../../components/Reveal/Reveal';
 import { useCart } from '../../context/CartContext';
 import { products } from '../../data/products';
 import styles from './ProductDetails.module.css';
@@ -20,13 +21,15 @@ export default function ProductDetails() {
   if (!product) {
     return (
       <div className="container">
-        <div className={styles['not-found']}>
-          <h2>Product not found</h2>
-          <p style={{ color: 'var(--color-medium-gray)', margin: '8px 0 24px' }}>
-            The product you are looking for doesn't exist.
-          </p>
-          <Link to="/shop" className="btn btn-primary">Back to Shop</Link>
-        </div>
+        <Reveal>
+          <div className={styles['not-found']}>
+            <h2>Product not found</h2>
+            <p style={{ color: 'var(--color-medium-gray)', margin: '8px 0 24px' }}>
+              The product you are looking for doesn't exist.
+            </p>
+            <Link to="/shop" className="btn btn-primary">Back to Shop</Link>
+          </div>
+        </Reveal>
       </div>
     );
   }
@@ -57,17 +60,19 @@ export default function ProductDetails() {
   return (
     <main className={styles.page}>
       <div className="container">
-        <div className={styles.breadcrumbs}>
-          <Link to="/">Home</Link> &nbsp;/&nbsp;
-          <Link to="/shop">Shop</Link> &nbsp;/&nbsp;
-          <span style={{ color: 'var(--color-black)' }}>{product.name}</span>
-        </div>
+        <Reveal>
+          <div className={styles.breadcrumbs}>
+            <Link to="/">Home</Link> &nbsp;/&nbsp;
+            <Link to="/shop">Shop</Link> &nbsp;/&nbsp;
+            <span style={{ color: 'var(--color-black)' }}>{product.name}</span>
+          </div>
+        </Reveal>
 
         <div className={styles.grid}>
-          <div>
+          <Reveal delay={1}>
             <ProductGallery images={product.images} />
-          </div>
-          <div>
+          </Reveal>
+          <Reveal as="div" delay={2}>
             <div className={styles['info-category']}>
               {product.category.charAt(0).toUpperCase() + product.category.slice(1)}
             </div>
@@ -144,18 +149,20 @@ export default function ProductDetails() {
                 <p>{product.returns}</p>
               </Accordion>
             </div>
-          </div>
+          </Reveal>
         </div>
 
         {related.length > 0 && (
-          <section style={{ marginTop: 48 }}>
+          <Reveal as="section" style={{ marginTop: 48 }} delay={1}>
             <h2 className={styles['related-title']}>You May Also Like</h2>
             <div className={styles['related-grid']}>
-              {related.map((p) => (
-                <ProductCard key={p.id} product={p} />
+              {related.map((p, i) => (
+                <Reveal key={p.id} delay={Math.min(i + 1, 4)}>
+                  <ProductCard product={p} />
+                </Reveal>
               ))}
             </div>
-          </section>
+          </Reveal>
         )}
       </div>
     </main>

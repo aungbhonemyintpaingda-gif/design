@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import Newsletter from '../../components/Newsletter/Newsletter';
+import Reveal from '../../components/Reveal/Reveal';
 import { products } from '../../data/products';
 import { homeHero, editorialLeft } from '../../assets/images/home';
 import styles from './Home.module.css';
@@ -14,7 +15,7 @@ export default function Home() {
       <section className={styles.hero}>
         <img src={homeHero} alt="Essential 2026 collection" className={styles['hero-image']} />
         <div className={styles['hero-overlay']} />
-        <div className={styles['hero-content']}>
+        <Reveal as="div" className={styles['hero-content']}>
           <div className={styles['hero-eyebrow']}>New Season</div>
           <h1 className={styles['hero-title']}>Essential 2026</h1>
           <p className={styles['hero-subtitle']}>
@@ -23,27 +24,29 @@ export default function Home() {
           <Link to="/shop" className="btn btn-primary">
             Shop Collection
           </Link>
-        </div>
+        </Reveal>
       </section>
 
-      <section className="section-padding">
+      <Reveal as="section" className="section-padding" delay={1}>
         <div className="container">
           <h2 className="section-title">Featured</h2>
           <div className={styles['section-grid']}>
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {featured.map((p, i) => (
+              <Reveal key={p.id} delay={Math.min(i + 1, 4)}>
+                <ProductCard product={p} />
+              </Reveal>
             ))}
           </div>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="section-padding">
+      <Reveal as="section" className="section-padding" delay={1}>
         <div className="container">
           <div className={styles.editorial}>
-            <div className={styles['editorial-image-wrap']}>
+            <Reveal className={styles['editorial-image-wrap']} delay={1}>
               <img src={editorialLeft} alt="The New Essential" className={styles['editorial-image']} />
-            </div>
-            <div className={styles['editorial-text']}>
+            </Reveal>
+            <Reveal className={styles['editorial-text']} delay={2}>
               <div className={styles['editorial-eyebrow']}>Editorial</div>
               <h2 className={styles['editorial-title']}>The New Essential</h2>
               <p className={styles['editorial-desc']}>
@@ -53,12 +56,12 @@ export default function Home() {
               <Link to="/shop" className={styles['editorial-link']}>
                 Explore Collection →
               </Link>
-            </div>
+            </Reveal>
           </div>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="section-padding">
+      <Reveal as="section" className="section-padding" delay={1}>
         <div className="container">
           <div className={styles['view-all']}>
             <h2 className="section-title" style={{ marginBottom: 0 }}>New Arrivals</h2>
@@ -67,19 +70,21 @@ export default function Home() {
             </Link>
           </div>
           <div className={styles['section-grid']}>
-            {newArrivals.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {newArrivals.map((p, i) => (
+              <Reveal key={p.id} delay={Math.min(i + 1, 4)}>
+                <ProductCard product={p} />
+              </Reveal>
             ))}
           </div>
         </div>
-      </section>
+      </Reveal>
 
-      <section className={styles['brand-section']}>
+      <Reveal as="section" className={styles['brand-section']}>
         <h2 className={styles['brand-title']}>
           Less Noise.<br />Better Design.
         </h2>
         <p className={styles['brand-sub']}>Clothing designed with intention.</p>
-      </section>
+      </Reveal>
 
       <Newsletter />
     </main>

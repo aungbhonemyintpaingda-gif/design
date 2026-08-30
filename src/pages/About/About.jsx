@@ -1,4 +1,5 @@
 import { aboutHero, aboutStoryImage, aboutFinal } from '../../assets/images/about';
+import Reveal from '../../components/Reveal/Reveal';
 import styles from './About.module.css';
 
 export default function About() {
@@ -7,13 +8,13 @@ export default function About() {
       <section className={styles.hero}>
         <img src={aboutHero} alt="About Noir / Form" className={styles['hero-image']} />
         <div className={styles['hero-overlay']} />
-        <h1 className={styles['hero-title']}>About NOIR / FORM</h1>
+        <Reveal as="h1" className={styles['hero-title']}>About NOIR / FORM</Reveal>
       </section>
 
-      <section className="section-padding">
+      <Reveal as="section" className="section-padding" delay={1}>
         <div className="container">
           <div className={styles.story}>
-            <div className={styles['story-text']}>
+            <Reveal className={styles['story-text']} delay={1}>
               <div className={styles['story-text-eyebrow']}>Our Story</div>
               <h2 className={styles['story-text-title']}>
                 Built on the belief that simplicity lasts.
@@ -41,15 +42,15 @@ export default function About() {
                   not weeks. Clothing that ages with you.
                 </p>
               </div>
-            </div>
-            <div className={styles['story-image-wrap']}>
+            </Reveal>
+            <Reveal className={styles['story-image-wrap']} delay={2}>
               <img src={aboutStoryImage} alt="Our atelier" className={styles['story-image']} />
-            </div>
+            </Reveal>
           </div>
         </div>
-      </section>
+      </Reveal>
 
-      <section className={styles.philosophy}>
+      <Reveal as="section" className={styles.philosophy}>
         <h2 className={styles['philosophy-title']}>
           Less Noise.<br />Better Design.
         </h2>
@@ -57,13 +58,13 @@ export default function About() {
           We believe clothing should be considered, functional and timeless.
           Pieces that work as hard as you do, season after season.
         </p>
-      </section>
+      </Reveal>
 
-      <section>
+      <Reveal as="section">
         <div className={styles['final-image']}>
           <img src={aboutFinal} alt="Noir Form collection" />
         </div>
-      </section>
+      </Reveal>
     </main>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType, Outlet } from 'react-router-dom';
 import { useEffect } from 'react';
 import { CartProvider } from './context/CartContext';
 import Header from './components/Header/Header';
@@ -14,6 +14,7 @@ import About from './pages/About/About';
 import ClientServices from './pages/ClientServices/ClientServices';
 import Journal from './pages/Journal/Journal';
 import JournalArticle from './pages/JournalArticle/JournalArticle';
+import DesignConcept from './pages/DesignConcept/DesignConcept';
 import './App.css';
 
 function ScrollToTop() {
@@ -27,6 +28,15 @@ function ScrollToTop() {
   return null;
 }
 
+function AnimatedPage() {
+  const { pathname } = useLocation();
+  return (
+    <div key={pathname} className="page-enter">
+      <Outlet />
+    </div>
+  );
+}
+
 function AppContent() {
   const [searchOpen, setSearchOpen] = useState(false);
   return (
@@ -35,16 +45,19 @@ function AppContent() {
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/product/:slug" element={<ProductDetails />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/client-services" element={<ClientServices />} />
-        <Route path="/journal" element={<Journal />} />
-        <Route path="/journal/:slug" element={<JournalArticle />} />
-        <Route path="*" element={<Home />} />
+        <Route element={<AnimatedPage />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/product/:slug" element={<ProductDetails />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/client-services" element={<ClientServices />} />
+          <Route path="/journal" element={<Journal />} />
+          <Route path="/journal/:slug" element={<JournalArticle />} />
+          <Route path="/design-concept" element={<DesignConcept />} />
+          <Route path="*" element={<Home />} />
+        </Route>
       </Routes>
       <Footer />
     </>

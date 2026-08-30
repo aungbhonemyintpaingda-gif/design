@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import ProductCard from '../../components/ProductCard/ProductCard';
+import Reveal from '../../components/Reveal/Reveal';
 import { useCart } from '../../context/CartContext';
 import { products } from '../../data/products';
 import styles from './Cart.module.css';
@@ -13,15 +14,19 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <main className={`${styles.page} container`}>
-        <h1 className={styles.title}>Your Cart</h1>
-        <div className={styles.empty}>
-          <div className={styles['empty-title']}>Your Cart is Empty</div>
-          <p className={styles['empty-desc']}>
-            There are currently no items in your cart.
-          </p>
-          <Link to="/shop" className="btn btn-primary">Continue Shopping</Link>
-        </div>
-        <div className={styles['featured-section']}>
+        <Reveal>
+          <h1 className={styles.title}>Your Cart</h1>
+        </Reveal>
+        <Reveal delay={1}>
+          <div className={styles.empty}>
+            <div className={styles['empty-title']}>Your Cart is Empty</div>
+            <p className={styles['empty-desc']}>
+              There are currently no items in your cart.
+            </p>
+            <Link to="/shop" className="btn btn-primary">Continue Shopping</Link>
+          </div>
+        </Reveal>
+        <Reveal as="div" className={styles['featured-section']} delay={2}>
           <h2 className="section-title">Featured Collection</h2>
           <div
             style={{
@@ -31,11 +36,13 @@ export default function Cart() {
             }}
             className="related-grid-wrap"
           >
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {featured.map((p, i) => (
+              <Reveal key={p.id} delay={Math.min(i + 1, 4)}>
+                <ProductCard product={p} />
+              </Reveal>
             ))}
           </div>
-        </div>
+        </Reveal>
         <style>{`
           @media (max-width: 1024px) {
             .related-grid-wrap { grid-template-columns: repeat(2, 1fr) !important; gap: 24px 14px !important; }
@@ -47,9 +54,11 @@ export default function Cart() {
 
   return (
     <main className={`${styles.page} container`}>
-      <h1 className={styles.title}>Your Cart</h1>
+      <Reveal>
+        <h1 className={styles.title}>Your Cart</h1>
+      </Reveal>
       <div className={styles.grid}>
-        <div>
+        <Reveal as="div" delay={1}>
           <div className={styles.items}>
             {items.map((item) => (
               <div key={item.id} className={styles.item}>
@@ -97,8 +106,8 @@ export default function Cart() {
               </div>
             ))}
           </div>
-        </div>
-        <aside className={styles.summary}>
+        </Reveal>
+        <Reveal as="aside" className={styles.summary} delay={2}>
           <div className={styles['summary-title']}>Order Summary</div>
           <div className={styles['summary-row']}>
             <span>Subtotal</span>
@@ -126,7 +135,7 @@ export default function Cart() {
               Continue Shopping
             </Link>
           </div>
-        </aside>
+        </Reveal>
       </div>
     </main>
   );

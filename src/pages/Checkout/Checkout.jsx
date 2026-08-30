@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Reveal from '../../components/Reveal/Reveal';
 import { useCart } from '../../context/CartContext';
 import styles from './Checkout.module.css';
 
@@ -68,13 +69,15 @@ export default function Checkout() {
   if (items.length === 0 && !confirm) {
     return (
       <main className="container">
-        <div className={styles['empty-page']}>
-          <h2 style={{ fontSize: 24, marginBottom: 12 }}>Your cart is empty</h2>
-          <p style={{ color: 'var(--color-medium-gray)', marginBottom: 32 }}>
-            Add some items before checking out.
-          </p>
-          <Link to="/shop" className="btn btn-primary">Continue Shopping</Link>
-        </div>
+        <Reveal>
+          <div className={styles['empty-page']}>
+            <h2 style={{ fontSize: 24, marginBottom: 12 }}>Your cart is empty</h2>
+            <p style={{ color: 'var(--color-medium-gray)', marginBottom: 32 }}>
+              Add some items before checking out.
+            </p>
+            <Link to="/shop" className="btn btn-primary">Continue Shopping</Link>
+          </div>
+        </Reveal>
       </main>
     );
   }
@@ -83,7 +86,7 @@ export default function Checkout() {
     <main className={`${styles.page} container`}>
       <form onSubmit={placeOrder}>
         <div className={styles.grid}>
-          <div>
+          <Reveal as="div" delay={0}>
             <div className={styles['section-block']}>
               <div className={styles['section-label']}>Customer Information</div>
               <div className="form-group">
@@ -106,98 +109,102 @@ export default function Checkout() {
               </div>
             </div>
 
-            <div className={styles['section-block']}>
-              <div className={styles['section-label']}>Shipping Address</div>
-              <div className="form-group">
-                <label>Address</label>
-                <input type="text" required value={form.address} onChange={update('address')} placeholder="Street address, apartment, etc." />
+            <Reveal delay={1}>
+              <div className={styles['section-block']}>
+                <div className={styles['section-label']}>Shipping Address</div>
+                <div className="form-group">
+                  <label>Address</label>
+                  <input type="text" required value={form.address} onChange={update('address')} placeholder="Street address, apartment, etc." />
+                </div>
+                <div className={styles['form-two']}>
+                  <div className="form-group">
+                    <label>City</label>
+                    <input type="text" required value={form.city} onChange={update('city')} />
+                  </div>
+                  <div className="form-group">
+                    <label>State / Region</label>
+                    <input type="text" value={form.state} onChange={update('state')} />
+                  </div>
+                </div>
+                <div className={styles['form-two']}>
+                  <div className="form-group">
+                    <label>Country</label>
+                    <input type="text" required value={form.country} onChange={update('country')} />
+                  </div>
+                  <div className="form-group">
+                    <label>Postcode</label>
+                    <input type="text" required value={form.postcode} onChange={update('postcode')} />
+                  </div>
+                </div>
               </div>
-              <div className={styles['form-two']}>
-                <div className="form-group">
-                  <label>City</label>
-                  <input type="text" required value={form.city} onChange={update('city')} />
-                </div>
-                <div className="form-group">
-                  <label>State / Region</label>
-                  <input type="text" value={form.state} onChange={update('state')} />
-                </div>
-              </div>
-              <div className={styles['form-two']}>
-                <div className="form-group">
-                  <label>Country</label>
-                  <input type="text" required value={form.country} onChange={update('country')} />
-                </div>
-                <div className="form-group">
-                  <label>Postcode</label>
-                  <input type="text" required value={form.postcode} onChange={update('postcode')} />
-                </div>
-              </div>
-            </div>
+            </Reveal>
 
-            <div className={styles['section-block']}>
-              <div className={styles['section-label']}>Payment</div>
-              <div className={styles['payment-block']}>
-                <label className={styles['payment-label']}>
-                  <input type="radio" name="pay" defaultChecked className={styles['payment-radio']} />
-                  Bank Transfer
-                </label>
-                <div className={styles['bank-info']}>
-                  <div className={styles['bank-row']}>
-                    <span className={styles['b-label']}>Bank Name</span>
-                    <span className={styles['b-value']}>First Global Bank</span>
-                  </div>
-                  <div className={styles['bank-row']}>
-                    <span className={styles['b-label']}>Account Name</span>
-                    <span className={styles['b-value']}>NOIR / FORM Studio</span>
-                  </div>
-                  <div className={styles['bank-row']}>
-                    <span className={styles['b-label']}>Account Number</span>
-                    <span className={styles['b-value']}>000 1234 567890</span>
-                  </div>
-                </div>
-                <div className={styles.instruction}>
-                  Please transfer the total amount to the account above. After transferring, upload a screenshot of the payment and enter the payment reference code below.
-                </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <label style={{ marginBottom: 10 }}>Upload Payment Screenshot</label>
-                  {filePreview ? (
-                    <div className={styles['file-preview']}>
-                      <img src={filePreview} alt="preview" className={styles['file-preview-img']} />
-                      <span className={styles['file-preview-name']}>{fileName}</span>
-                      <button type="button" onClick={removeFile} className={styles['file-remove']}>Remove</button>
+            <Reveal delay={2}>
+              <div className={styles['section-block']}>
+                <div className={styles['section-label']}>Payment</div>
+                <div className={styles['payment-block']}>
+                  <label className={styles['payment-label']}>
+                    <input type="radio" name="pay" defaultChecked className={styles['payment-radio']} />
+                    Bank Transfer
+                  </label>
+                  <div className={styles['bank-info']}>
+                    <div className={styles['bank-row']}>
+                      <span className={styles['b-label']}>Bank Name</span>
+                      <span className={styles['b-value']}>First Global Bank</span>
                     </div>
-                  ) : (
-                    <>
-                      <input
-                        type="file"
-                        id="payment-file"
-                        accept="image/*"
-                        style={{ display: 'none' }}
-                        onChange={handleFile}
-                      />
-                      <label htmlFor="payment-file" className={styles['file-label']}>
-                        <div className={styles['file-label-text']}>Upload Payment Screenshot</div>
-                        <div className={styles['file-label-sub']}>JPG, PNG or PDF (max 10MB)</div>
-                      </label>
-                    </>
-                  )}
-                </div>
+                    <div className={styles['bank-row']}>
+                      <span className={styles['b-label']}>Account Name</span>
+                      <span className={styles['b-value']}>NOIR / FORM Studio</span>
+                    </div>
+                    <div className={styles['bank-row']}>
+                      <span className={styles['b-label']}>Account Number</span>
+                      <span className={styles['b-value']}>000 1234 567890</span>
+                    </div>
+                  </div>
+                  <div className={styles.instruction}>
+                    Please transfer the total amount to the account above. After transferring, upload a screenshot of the payment and enter the payment reference code below.
+                  </div>
 
-                <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label>Payment Code</label>
-                  <input
-                    type="text"
-                    value={form.paymentCode}
-                    onChange={update('paymentCode')}
-                    placeholder="Enter reference / payment code"
-                  />
+                  <div style={{ marginBottom: 16 }}>
+                    <label style={{ marginBottom: 10 }}>Upload Payment Screenshot</label>
+                    {filePreview ? (
+                      <div className={styles['file-preview']}>
+                        <img src={filePreview} alt="preview" className={styles['file-preview-img']} />
+                        <span className={styles['file-preview-name']}>{fileName}</span>
+                        <button type="button" onClick={removeFile} className={styles['file-remove']}>Remove</button>
+                      </div>
+                    ) : (
+                      <>
+                        <input
+                          type="file"
+                          id="payment-file"
+                          accept="image/*"
+                          style={{ display: 'none' }}
+                          onChange={handleFile}
+                        />
+                        <label htmlFor="payment-file" className={styles['file-label']}>
+                          <div className={styles['file-label-text']}>Upload Payment Screenshot</div>
+                          <div className={styles['file-label-sub']}>JPG, PNG or PDF (max 10MB)</div>
+                        </label>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label>Payment Code</label>
+                    <input
+                      type="text"
+                      value={form.paymentCode}
+                      onChange={update('paymentCode')}
+                      placeholder="Enter reference / payment code"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
+            </Reveal>
+          </Reveal>
 
-          <aside>
+          <Reveal as="aside" delay={1}>
             <div className={styles.summary}>
               <div className={styles['summary-title']}>Order Summary</div>
               <div style={{ marginBottom: 12 }}>
@@ -240,13 +247,13 @@ export default function Checkout() {
                 </Link>
               </div>
             </div>
-          </aside>
+          </Reveal>
         </div>
       </form>
 
       {confirm && (
         <div className={styles['modal-overlay']}>
-          <div className={styles.modal}>
+          <Reveal as="div" className={styles.modal}>
             <div className={styles['modal-icon']}>
               <svg viewBox="0 0 24 24">
                 <polyline points="20 6 9 17 4 12" />
@@ -265,7 +272,7 @@ export default function Checkout() {
             >
               Continue Shopping
             </button>
-          </div>
+          </Reveal>
         </div>
       )}
     </main>

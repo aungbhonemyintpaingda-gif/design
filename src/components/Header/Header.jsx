@@ -5,6 +5,7 @@ import styles from './Header.module.css';
 
 const navLinks = [
   { to: '/shop', label: 'Shop' },
+  { to: '/design-concept', label: 'Design Concept' },
   { to: '/about', label: 'About' },
   { to: '/client-services', label: 'Client Services' },
   { to: '/journal', label: 'Journal' },
@@ -113,6 +114,7 @@ export default function Header({ onOpenSearch }) {
           <nav className={styles['mobile-drawer-nav']}>
             <button className={styles['mobile-drawer-link']} onClick={() => go('/')}>Home</button>
             <button className={styles['mobile-drawer-link']} onClick={() => go('/shop')}>Shop</button>
+            <button className={styles['mobile-drawer-link']} onClick={() => go('/design-concept')}>Design Concept</button>
             <button className={styles['mobile-drawer-link']} onClick={() => go('/about')}>About</button>
             <button className={styles['mobile-drawer-link']} onClick={() => go('/client-services')}>Client Services</button>
             <button className={styles['mobile-drawer-link']} onClick={() => go('/journal')}>Journal</button>

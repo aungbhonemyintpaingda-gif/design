@@ -1,4 +1,5 @@
 import JournalCard from '../../components/JournalCard/JournalCard';
+import Reveal from '../../components/Reveal/Reveal';
 import { articles } from '../../data/articles';
 import styles from './Journal.module.css';
 
@@ -8,15 +9,19 @@ export default function Journal() {
 
   return (
     <main className={`${styles.page} container`}>
-      <h1 className={styles['page-title']}>Journal</h1>
+      <Reveal>
+        <h1 className={styles['page-title']}>Journal</h1>
+      </Reveal>
       {featuredArticle && (
-        <div className={styles.featured}>
+        <Reveal as="div" className={styles.featured} delay={1}>
           <JournalCard article={featuredArticle} featured />
-        </div>
+        </Reveal>
       )}
       <div className={styles['articles-grid']}>
-        {rest.map((a) => (
-          <JournalCard key={a.id} article={a} />
+        {rest.map((a, i) => (
+          <Reveal key={a.id} delay={Math.min((i % 3) + 1, 3)}>
+            <JournalCard article={a} />
+          </Reveal>
         ))}
       </div>
     </main>

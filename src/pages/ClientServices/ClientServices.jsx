@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Accordion from '../../components/Accordion/Accordion';
+import Reveal from '../../components/Reveal/Reveal';
 import styles from './ClientServices.module.css';
 
 const faqs = [
@@ -142,20 +143,24 @@ export default function ClientServices() {
 
   return (
     <main className={`${styles.page} container`}>
-      <h1 className={styles['page-title']}>Client Services</h1>
-      <p className={styles['page-subtitle']}>Your questions, answered.</p>
+      <Reveal>
+        <h1 className={styles['page-title']}>Client Services</h1>
+        <p className={styles['page-subtitle']}>Your questions, answered.</p>
+      </Reveal>
 
-      <div className={styles['nav-tiles']}>
-        {navTiles.map((t) => (
-          <button key={t.id} className={styles['nav-tile']} onClick={() => scrollTo(t.id)}>
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Reveal delay={1}>
+        <div className={styles['nav-tiles']}>
+          {navTiles.map((t) => (
+            <button key={t.id} className={styles['nav-tile']} onClick={() => scrollTo(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </Reveal>
 
       <div className={styles['accordion-wrap']}>
-        {faqs.map((section) => (
-          <div key={section.id} id={`section-${section.id}`}>
+        {faqs.map((section, si) => (
+          <Reveal key={section.id} as="div" id={`section-${section.id}`} delay={Math.min(si + 1, 4)}>
             <h2 className={styles['section-heading']}>{section.title}</h2>
             <div>
               {section.items.map((item, i) => (
@@ -164,11 +169,11 @@ export default function ClientServices() {
                 </Accordion>
               ))}
             </div>
-          </div>
+          </Reveal>
         ))}
       </div>
 
-      <div className={styles['contact-wrap']} id="section-form">
+      <Reveal as="div" className={styles['contact-wrap']} id="section-form" delay={1}>
         <h2 className={styles['contact-title']}>Contact Us</h2>
         <p className={styles['contact-sub']}>
           Our team responds within 1 business day, Monday to Friday.
@@ -195,7 +200,7 @@ export default function ClientServices() {
           </div>
           <button type="submit" className="btn btn-primary">Send Message</button>
         </form>
-      </div>
+      </Reveal>
     </main>
   );
 }
