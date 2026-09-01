@@ -15,6 +15,7 @@ import ClientServices from './pages/ClientServices/ClientServices';
 import Journal from './pages/Journal/Journal';
 import JournalArticle from './pages/JournalArticle/JournalArticle';
 import DesignConcept from './pages/DesignConcept/DesignConcept';
+import Season from './pages/Season/Season';
 import './App.css';
 
 function ScrollToTop() {
@@ -56,6 +57,7 @@ function AppContent() {
           <Route path="/journal" element={<Journal />} />
           <Route path="/journal/:slug" element={<JournalArticle />} />
           <Route path="/design-concept" element={<DesignConcept />} />
+          <Route path="/season" element={<Season />} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>
