@@ -40,9 +40,22 @@ function AnimatedPage() {
 
 function AppContent() {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [overlayActive, setOverlayActive] = useState(false);
+
+  useEffect(() => {
+    if (overlayActive) {
+      document.body.classList.add('ui-overlay-active');
+    } else {
+      document.body.classList.remove('ui-overlay-active');
+    }
+    return () => document.body.classList.remove('ui-overlay-active');
+  }, [overlayActive]);
+
   return (
     <>
-      <Header onOpenSearch={() => setSearchOpen(true)} />
+      <div className={`ui-chrome ${overlayActive ? 'ui-chrome-hidden' : ''}`}>
+        <Header onOpenSearch={() => setSearchOpen(true)} />
+      </div>
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       <ScrollToTop />
       <Routes>
@@ -57,11 +70,13 @@ function AppContent() {
           <Route path="/journal" element={<Journal />} />
           <Route path="/journal/:slug" element={<JournalArticle />} />
           <Route path="/design-concept" element={<DesignConcept />} />
-          <Route path="/season" element={<Season />} />
+          <Route path="/season" element={<Season onOverlayChange={setOverlayActive} />} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>
-      <Footer />
+      <div className={`ui-chrome ${overlayActive ? 'ui-chrome-hidden' : ''}`}>
+        <Footer />
+      </div>
     </>
   );
 }

@@ -1,132 +1,248 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Reveal from '../../components/Reveal/Reveal';
 import sg1 from '../../assets/img/sg1.png';
 import sg2 from '../../assets/img/sg2.png';
 import sg3 from '../../assets/img/sg3.png';
 import styles from './Season.module.css';
 
-const pieces = [
-  // Page 1
-  { title: 'Structure Jacket 01', img: sg1 },
-  { title: 'Tech Knit Layer', img: sg2 },
-  { title: 'Form Trousers', img: sg3 },
-  { title: 'Shadow Vest', img: sg1 },
-  { title: 'Essential Coat', img: sg2 },
-  { title: 'Utility Accessory', img: sg3 },
-  { title: 'Luxe Shell', img: sg1 },
-  { title: 'Minimal Knit', img: sg2 },
-  { title: 'Urban Silhouette', img: sg3 },
-  // Page 2
-  { title: 'Structure Jacket 02', img: sg1 },
-  { title: 'Tech Knit Layer 02', img: sg2 },
-  { title: 'Form Trousers 02', img: sg3 },
-  { title: 'Shadow Vest 02', img: sg1 },
-  { title: 'Essential Coat 02', img: sg2 },
-  { title: 'Utility Accessory 02', img: sg3 },
-  { title: 'Luxe Shell 02', img: sg1 },
-  { title: 'Minimal Knit 02', img: sg2 },
-  { title: 'Urban Silhouette 02', img: sg3 },
-  // Page 3
-  { title: 'Structure Jacket 03', img: sg1 },
-  { title: 'Tech Knit Layer 03', img: sg2 },
-  { title: 'Form Trousers 03', img: sg3 },
-  { title: 'Shadow Vest 03', img: sg1 },
-  { title: 'Essential Coat 03', img: sg2 },
-  { title: 'Utility Accessory 03', img: sg3 },
-  { title: 'Luxe Shell 03', img: sg1 },
-  { title: 'Minimal Knit 03', img: sg2 },
-  { title: 'Urban Silhouette 03', img: sg3 },
+const IMG_POOL = [sg1, sg2, sg3, sg2, sg1, sg3];
+
+const TITLES = [
+  'Structure Jacket',
+  'Tech Knit Layer',
+  'Form Trousers',
+  'Shadow Vest',
+  'Essential Coat',
+  'Utility Accessory',
+  'Luxe Shell',
+  'Minimal Knit',
+  'Urban Silhouette',
+  'Nylon Over-Shirt',
+  'Wool Trouser',
+  'Cargo Short',
+  'Merino Layer',
+  'Relaxed Denim',
+  'Field Coat',
 ];
 
-function PlusIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
+const buildPieces = (count, seasonId) =>
+  Array.from({ length: count }, (_, i) => ({
+    title: `${TITLES[i % TITLES.length]} ${seasonId}-${String(i + 1).padStart(2, '0')}`,
+    img: IMG_POOL[i % IMG_POOL.length],
+  }));
+
+const SEASONS = [
+  { id: 1, label: 'SEASON 1', pieces: buildPieces(18, 1) },
+  { id: 2, label: 'SEASON 2', pieces: buildPieces(24, 2) },
+  { id: 3, label: 'SEASON 3', pieces: buildPieces(12, 3) },
+  { id: 4, label: 'SEASON 4', pieces: buildPieces(30, 4) },
+];
+
+const ITEMS_PER_PAGE = 9;
 
 function ArrowIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M12 5v14M5 13l7 7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   );
 }
 
-export default function Season() {
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 9;
+function CaretIcon({ open }) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      style={{ transition: 'transform 0.2s ease', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}
+    >
+      <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
 
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = pieces.slice(indexOfFirstItem, indexOfLastItem);
+function CloseIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+export default function Season({ onOverlayChange }) {
+  const [activeSeasonId, setActiveSeasonId] = useState(4);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [galleryStartIndex, setGalleryStartIndex] = useState(0);
+
+  const collectionRef = useRef(null);
+  const galleryScrollerRef = useRef(null);
+  const imageRefs = useRef([]);
+  const dropdownRef = useRef(null);
+
+  const activeSeason = SEASONS.find(s => s.id === activeSeasonId) || SEASONS[SEASONS.length - 1];
+  const totalPages = Math.max(1, Math.ceil(activeSeason.pieces.length / ITEMS_PER_PAGE));
+
+  const safePage = Math.min(currentPage, totalPages);
+  const indexOfLastItem = safePage * ITEMS_PER_PAGE;
+  const indexOfFirstItem = indexOfLastItem - ITEMS_PER_PAGE;
+  const currentItems = activeSeason.pieces.slice(indexOfFirstItem, indexOfLastItem);
+
+  const selectSeason = (seasonId) => {
+    setActiveSeasonId(seasonId);
+    setCurrentPage(1);
+    setDropdownOpen(false);
+  };
+
+  const goToNextPage = () => {
+    setCurrentPage(prev => (prev % totalPages) + 1);
+  };
+
+  useEffect(() => {
+    if (!dropdownOpen) return undefined;
+    const onDoc = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [dropdownOpen]);
+
+  const scrollToCollection = (e) => {
+    e.preventDefault();
+    if (collectionRef.current) {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      collectionRef.current.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
+  };
+
+  const openGallery = (index) => {
+    setGalleryStartIndex(index);
+    setGalleryOpen(true);
+    if (typeof onOverlayChange === 'function') onOverlayChange(true);
+  };
+
+  const closeGallery = () => {
+    setGalleryOpen(false);
+    if (typeof onOverlayChange === 'function') onOverlayChange(false);
+  };
+
+  useEffect(() => {
+    if (!galleryOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    const originalTouchAction = document.body.style.touchAction;
+    document.body.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
+
+    imageRefs.current = new Array(currentItems.length).fill(null);
+
+    const rafId = requestAnimationFrame(() => {
+      const target = imageRefs.current[galleryStartIndex];
+      if (target) {
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'auto', block: 'start' });
+      }
+    });
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeGallery();
+    };
+    window.addEventListener('keydown', onKey);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = originalOverflow;
+      document.body.style.touchAction = originalTouchAction;
+    };
+  }, [galleryOpen, galleryStartIndex, currentItems.length]);
+
+  const setImageRef = (index) => (el) => {
+    imageRefs.current[index] = el;
+  };
+
+  const progressPercent = 100 / totalPages;
+  const progressLeft = (safePage - 1) * progressPercent;
 
   return (
     <main className={`${styles.page}`}>
 
-      {/* ========== HERO: SPLIT CORAL/GREY BACKGROUND ========== */}
       <section className={styles.hero}>
-        <div className={styles.wireframeOutline} aria-hidden="true" />
-        <div className={styles.wireframeCorner} aria-hidden="true" />
-
-        <div className={styles.heroInner}>
-          <Reveal>
-            {/* LEFT: Typography (7/12 cols) */}
-            <div className={styles.heroLeft}>
-              <span className={styles.heroKicker}>ONDECK GLOBAL</span>
-              <h1 className={styles.heroTitle}>SEASON</h1>
-
-              <div className={styles.heroCopyWrap}>
-                <p className={styles.heroCopy}>
-                  Our world is your canvas. Whether you move with purpose, break the rules, or find your own way — what you see here is yours to redefine.
-                </p>
-                <p className={styles.heroTagline}>
-                  Tag <span className={styles.tagUser}>@OnDeck Global</span> on social to join the movement. We cannot wait to see how you move.
-                </p>
-                <a href="#collection" className={styles.ctaBtn}>
-                  Explore Collection
-                  <ArrowIcon />
-                </a>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={2}>
-            {/* RIGHT: Hero Image (5/12 cols) */}
-            <div className={styles.heroRight}>
-              <div className={styles.heroImgWrap}>
-              <img
-                  src="https://i.pinimg.com/1200x/68/20/24/6820246ce1dba98a537adca6b2d932e4.jpg"
-                  alt="Season Feature Image"
-                  className={styles.heroImg}
-                />
-              <div className={styles.accentBox} aria-hidden="true" />
-              </div>
-              <div className={styles.heroRef}>Ref: AT-2024 / Studio Shot 092</div>
-            </div>
-          </Reveal>
-        </div>
+        <img
+          src="https://i.pinimg.com/1200x/68/20/24/6820246ce1dba98a537adca6b2d932e4.jpg"
+          alt="Season Feature Image"
+          className={styles.heroImg}
+        />
+        <div className={styles.heroOverlay} />
       </section>
 
-      {/* ========== 9-PIECE SELECTED PIECES GRID ========== */}
-      <section id="collection" className={styles.collection}>
+      <Reveal as="section" className={styles.ctaSection}>
+        <button onClick={scrollToCollection} className={styles.ctaBtn}>
+          Explore Collection
+          <ArrowIcon />
+        </button>
+      </Reveal>
+
+      <section id="collection" ref={collectionRef} className={styles.collection}>
         <div className={styles.collectionInner}>
           <div className={styles.collectionHeader}>
-            <div>
-              <h2 className={styles.collectionEyebrow}>The Archive</h2>
-              <p className={styles.collectionHeading}>SELECT PIECES</p>
+            <div className={styles.seasonDropdownWrap} ref={dropdownRef}>
+              <button
+                type="button"
+                className={styles.seasonDropdownBtn}
+                onClick={() => setDropdownOpen(v => !v)}
+                aria-haspopup="listbox"
+                aria-expanded={dropdownOpen}
+                aria-label={`Current season is ${activeSeason.label}, click to change season`}
+              >
+                <span className={styles.collectionEyebrow}>{activeSeason.label}</span>
+                <CaretIcon open={dropdownOpen} />
+              </button>
+              {dropdownOpen && (
+                <ul className={styles.seasonDropdownMenu} role="listbox" aria-label="Select season">
+                  {[...SEASONS].sort((a, b) => b.id - a.id).map(season => (
+                    <li key={season.id} role="option" aria-selected={season.id === activeSeasonId}>
+                      <button
+                        type="button"
+                        className={`${styles.seasonDropdownItem} ${season.id === activeSeasonId ? styles.seasonDropdownItemActive : ''}`}
+                        onClick={() => selectSeason(season.id)}
+                      >
+                        {season.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-            <div className={styles.pagination}>
-              {[1, 2, 3].map((page) => (
-                <React.Fragment key={page}>
+
+            <div className={styles.pagination} role="navigation" aria-label="Image pagination">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <React.Fragment key={`${activeSeasonId}-${page}`}>
                   <button
-                    className={`${styles.pageNum} ${currentPage === page ? styles.active : ''}`}
+                    className={`${styles.pageNum} ${safePage === page ? styles.active : ''}`}
                     onClick={() => setCurrentPage(page)}
+                    aria-current={safePage === page ? 'page' : undefined}
+                    aria-label={`Go to page ${page}`}
                   >
                     {page}
                   </button>
-                  {currentPage === page && <div className={styles.pageIndicator} />}
+                  {safePage === page && <div className={styles.pageIndicator} />}
                 </React.Fragment>
               ))}
             </div>
@@ -134,8 +250,14 @@ export default function Season() {
 
           <div className={styles.grid}>
             {currentItems.map((p, i) => (
-              <Reveal key={`${currentPage}-${i}`} delay={(i % 3) + 1}>
-                <article className={styles.pieceCard}>
+              <Reveal key={`${activeSeasonId}-${safePage}-${i}`} delay={(i % 3) + 1}>
+                <article
+                  className={styles.pieceCard}
+                  onClick={() => openGallery(i)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openGallery(i); }}
+                >
                   <div className={styles.pieceImgWrap}>
                     <img src={p.img} alt={p.title} className={styles.pieceImg} />
                   </div>
@@ -145,23 +267,64 @@ export default function Season() {
           </div>
 
           <div className={styles.sectionDivider}>
-            <div 
-              className={styles.dividerTrack} 
-              onClick={() => setCurrentPage(prev => (prev % 3) + 1)}
+            <div
+              className={styles.dividerTrack}
+              onClick={goToNextPage}
               role="button"
-              aria-label="Next Page"
+              aria-label={`Next page, page ${safePage} of ${totalPages}`}
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') goToNextPage(); }}
             >
-              <div 
-                className={styles.dividerProgress} 
-                style={{ 
-                  width: '33.33%', 
-                  left: `${(currentPage - 1) * 33.33}%` 
-                }} 
+              <div
+                className={styles.dividerProgress}
+                style={{
+                  width: `${progressPercent}%`,
+                  left: `${progressLeft}%`,
+                }}
               />
             </div>
           </div>
         </div>
       </section>
+
+      {galleryOpen && (
+        <div
+          className={styles.galleryOverlay}
+          onClick={closeGallery}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Fullscreen image gallery"
+        >
+          <button
+            className={styles.galleryClose}
+            onClick={(e) => { e.stopPropagation(); closeGallery(); }}
+            aria-label="Close gallery"
+          >
+            <CloseIcon />
+          </button>
+
+          <div
+            className={styles.galleryScroller}
+            ref={galleryScrollerRef}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {currentItems.map((p, i) => (
+              <div
+                key={`g-${activeSeasonId}-${safePage}-${i}`}
+                className={styles.gallerySlide}
+                ref={setImageRef(i)}
+              >
+                <img
+                  src={p.img}
+                  alt={p.title}
+                  className={styles.galleryImage}
+                  draggable={false}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </main>
   );
 }

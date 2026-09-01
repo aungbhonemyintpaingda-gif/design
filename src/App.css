@@ -13,3 +13,24 @@
 main {
   flex: 1;
 }
+
+.ui-chrome {
+  transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+}
+
+.ui-chrome-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  height: 0;
+  overflow: hidden;
+  transform: translateY(-100%);
+}
+
+.ui-chrome-hidden + * {
+  /* no-op, ensures class specificity */
+}
+
+body.ui-overlay-active {
+  background-color: #0a0a0a;
+}
